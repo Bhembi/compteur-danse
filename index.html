@@ -212,11 +212,17 @@ function estimate(g, dt, minB, maxB, center, sigma, step){
 }
 // </pure>
 
+// Plages de tempo = tempos de compétition (mesures/min x temps par mesure), élargies d'environ 10 %.
 const DANCES = {
-  cha:   {name:'Cha cha cha',     bpb:4, min:108, max:136, center:124, sig:0.20, half:true,  steps:['2','3','4','&','1']},
-  rumba: {name:'Rumba',           bpb:4, min:92,  max:112, center:102, sig:0.20, half:false, steps:['2','3','4','1']},
-  valse: {name:'Valse lente',     bpb:3, min:76,  max:96,  center:87,  sig:0.20, half:false, steps:['1','2','3']},
-  libre: {name:'Libre (4 temps)', bpb:4, min:85,  max:170, center:120, sig:0.45, half:false, steps:['1','2','3','4']}
+  cha:     {g:'Latines',  name:'Cha cha cha',     bpb:4, min:108, max:136, center:124, sig:0.20, half:true,  steps:['2','3','4','&','1']},
+  rumba:   {g:'Latines',  name:'Rumba',           bpb:4, min:92,  max:114, center:104, sig:0.20, half:false, steps:['2','3','4','1']},
+  samba:   {g:'Latines',  name:'Samba',           bpb:2, min:90,  max:112, center:102, sig:0.20, half:false, steps:['1','a','2']},
+  jive:    {g:'Latines',  name:'Jive',            bpb:4, min:156, max:188, center:172, sig:0.20, half:false, steps:['1','2','3','4']},
+  valse:   {g:'Standard', name:'Valse lente',     bpb:3, min:76,  max:96,  center:87,  sig:0.20, half:false, steps:['1','2','3']},
+  tango:   {g:'Standard', name:'Tango',           bpb:4, min:112, max:140, center:128, sig:0.20, half:false, steps:['1','2','3','4']},
+  viennoise:{g:'Standard',name:'Valse viennoise', bpb:3, min:160, max:192, center:177, sig:0.20, half:false, steps:['1','2','3']},
+  quickstep:{g:'Standard',name:'Quickstep',       bpb:4, min:184, max:222, center:204, sig:0.20, half:false, steps:['1','2','3','4']},
+  libre:   {g:'Autre',    name:'Libre (4 temps)', bpb:4, min:85,  max:170, center:120, sig:0.45, half:false, steps:['1','2','3','4']}
 };
 
 const $ = id => document.getElementById(id);
@@ -535,7 +541,12 @@ function setMode(m){
 function init(){
   load();
   const sel=$('dance');
-  Object.keys(DANCES).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=DANCES[k].name; sel.appendChild(o); });
+  const groups={};
+  Object.keys(DANCES).forEach(k=>{
+    const g=DANCES[k].g;
+    if(!groups[g]){ groups[g]=document.createElement('optgroup'); groups[g].label=g; sel.appendChild(groups[g]); }
+    const o=document.createElement('option'); o.value=k; o.textContent=DANCES[k].name; groups[g].appendChild(o);
+  });
   sel.value=S.dance;
   $('offset').value=S.offMs; $('offVal').textContent=S.offMs+' ms';
   $('vol').value=Math.round(S.vol*100); $('volVal').textContent=Math.round(S.vol*100)+' %';
